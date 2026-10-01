@@ -11,7 +11,9 @@
     "test:translation": "node --conditions=react-server --test tests/translation.test.mjs",
     "test:registration": "node --conditions=react-server --experimental-test-module-mocks --test tests/registration.test.mjs",
     "test:study-words": "node --conditions=react-server --experimental-test-module-mocks --test tests/study-words.test.mjs",
-    "test:study-session": "node --test tests/study-session.test.mjs"
+    "test:study-session": "node --test tests/study-session.test.mjs",
+    "test:acceptance": "node --conditions=react-server --experimental-test-module-mocks --test tests/mvp-acceptance.test.mjs",
+    "test": "node --conditions=react-server --experimental-test-module-mocks --test tests/*.test.mjs"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
