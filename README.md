@@ -63,6 +63,17 @@ IMEの変換確定中のEnterでは送信しません。
 入力を保持してメッセージを表示し、処理終了後に入力欄へフォーカスを戻します。
 狭い画面でも収まる幅と48px以上の入力・ボタン高さを確保し、長い通知は折り返します。
 
+## 暗記用の単語取得
+
+`src/app/study/actions.ts` のServer Action `getStudyWords()` で、
+`ORDER BY RANDOM() LIMIT 10` によりランダムに最大10件を取得します。
+同じ取得結果内で単語は重複せず、10件未満なら全件を返します。
+呼び出すたびにDBへ問い合わせるため、新しいセッションでは再抽出します。
+
+成功時は `id`・`english`・`japanese` を持つ配列を返します。
+0件は成功した空配列として返し、DB接続・取得失敗はエラーメッセージを返します。
+開始ボタンを押した時点で呼び出す画面と、0件時の登録画面への導線は次の暗記画面で実装します。
+
 ## 検証
 
 ```bash
@@ -70,12 +81,14 @@ npm run lint
 npx tsc --noEmit --incremental false
 npm run test:translation
 npm run test:registration
+npm run test:study-words
 npm run build
 ```
 
 翻訳テストはNode.js 24の標準テスト機能でHTTP通信をモックし、実際のAPIキーや課金を伴いません。
 登録テストはインメモリSQLiteと翻訳モックを使用し、実TursoやGoogle APIへ接続しません。
 登録テストで使用するNode.jsのモジュールモックは実験的機能のため、実行時に警告が表示されます。
+暗記用取得テストもインメモリSQLiteとモジュールモックを使用し、外部通信は行いません。
 
 以下はNext.jsの初期構成に含まれる起動手順です。
 

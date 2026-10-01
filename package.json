@@ -9,7 +9,8 @@
     "lint": "eslint",
     "db:init": "node --env-file=.env.local scripts/init-db.mjs",
     "test:translation": "node --conditions=react-server --test tests/translation.test.mjs",
-    "test:registration": "node --conditions=react-server --experimental-test-module-mocks --test tests/registration.test.mjs"
+    "test:registration": "node --conditions=react-server --experimental-test-module-mocks --test tests/registration.test.mjs",
+    "test:study-words": "node --conditions=react-server --experimental-test-module-mocks --test tests/study-words.test.mjs"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
