@@ -1,3 +1,4 @@
+import Link from "next/link";
 import WordRegistrationForm from "./word-registration-form";
 
 export default function Home() {
@@ -8,6 +9,12 @@ export default function Home() {
         英単語や英語フレーズを入力してEnterを押すと、日本語に翻訳して登録します。
       </p>
       <WordRegistrationForm />
+      <Link
+        href="/study"
+        className="mt-4 flex min-h-12 w-full items-center justify-center rounded-md border border-zinc-400 px-4 py-3 text-base font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-zinc-600"
+      >
+        単語暗記へ
+      </Link>
     </main>
   );
 }
