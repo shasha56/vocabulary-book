@@ -37,7 +37,21 @@ APIキーは呼び出し時に確認します。通信には15秒のタイムア
 設定不足・HTTPエラー・通信失敗・タイムアウト・不正なレスポンスは `TranslationError` を送出します。
 `message` はユーザー向けの翻訳失敗通知、`code` と `status` はサーバー側の原因確認用です。
 APIキー、APIエラー本文、元の通信例外はエラーへ含めません。
-正規化・入力検証・重複確認・DB保存・画面への通知は、後続の登録機能で実装します。
+翻訳関数は、以下の単語登録処理から呼び出します。
+
+## 単語登録のサーバー処理
+
+`src/app/actions.ts` のServer Action `registerWord(input)` で単語を登録します。
+前後空白の除去・小文字化を行い、正規化後の1〜200文字を受け付けます。
+英語かどうかは判定しません。重複確認後に翻訳し、訳とISO形式の登録日時を保存します。
+SQLには値をパラメーターで渡し、重複確認後に同時登録が発生した場合も
+`english` のUNIQUE制約で重複保存を防ぎます。
+
+戻り値は `RegistrationResult` です。成功時は英語・日本語訳・成功通知を返します。
+失敗時は `validation`・`duplicate`・`translation`・`database` の理由と
+ユーザー向けメッセージを返し、秘密情報や内部例外を含めません。
+翻訳失敗時は保存せず、DB保存失敗時は成功扱いしません。
+フォーム・処理中の送信制御・入力の保持やクリア・通知表示は次の画面実装で対応します。
 
 ## 検証
 
@@ -45,10 +59,13 @@ APIキー、APIエラー本文、元の通信例外はエラーへ含めませ�
 npm run lint
 npx tsc --noEmit --incremental false
 npm run test:translation
+npm run test:registration
 npm run build
 ```
 
 翻訳テストはNode.js 24の標準テスト機能でHTTP通信をモックし、実際のAPIキーや課金を伴いません。
+登録テストはインメモリSQLiteと翻訳モックを使用し、実TursoやGoogle APIへ接続しません。
+登録テストで使用するNode.jsのモジュールモックは実験的機能のため、実行時に警告が表示されます。
 
 以下はNext.jsの初期構成に含まれる起動手順です。
 
