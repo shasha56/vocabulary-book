@@ -8,7 +8,7 @@
 2. `.env.example` を参考に、ユーザー側で `.env.local` を作成し、以下を設定します。
    - `TURSO_DATABASE_URL`: Tursoの接続URL（`libsql://...`）
    - `TURSO_AUTH_TOKEN`: データベースの認証トークン
-   - `GOOGLE_TRANSLATE_API_KEY`: 翻訳処理を実装する際に使用するAPIキー
+   - `GOOGLE_TRANSLATE_API_KEY`: Google Cloud Translation Basic v2のAPIキー
 3. Node.js 24（devcontainerの環境）で `npm run db:init` を実行します。
 
 `db:init` は `db/schema.sql` を実行して `words` テーブルを作成します。
@@ -22,13 +22,33 @@
 
 公式SDKの使い方は [Turso公式SDK](https://github.com/tursodatabase/libsql-client-ts) を参照してください。
 
+## 翻訳処理
+
+ユーザー側でCloud Translation APIを有効化したGoogle CloudプロジェクトのAPIキーを
+`.env.local` の `GOOGLE_TRANSLATE_API_KEY` に設定してください。
+設定方法は [Google公式セットアップ手順](https://cloud.google.com/translate/docs/setup) を参照してください。
+
+サーバー側から `src/lib/translation.ts` の `translateToJapanese(english)` を呼び出します。
+標準の `fetch` で [Basic v2 REST API](https://cloud.google.com/translate/docs/reference/rest/v2/translate)
+へ `source: en`、`target: ja`、`format: text` を指定し、日本語訳を返します。
+新しい依存パッケージは追加していません。
+
+APIキーは呼び出し時に確認します。通信には15秒のタイムアウトを設けています。
+設定不足・HTTPエラー・通信失敗・タイムアウト・不正なレスポンスは `TranslationError` を送出します。
+`message` はユーザー向けの翻訳失敗通知、`code` と `status` はサーバー側の原因確認用です。
+APIキー、APIエラー本文、元の通信例外はエラーへ含めません。
+正規化・入力検証・重複確認・DB保存・画面への通知は、後続の登録機能で実装します。
+
 ## 検証
 
 ```bash
 npm run lint
 npx tsc --noEmit --incremental false
+npm run test:translation
 npm run build
 ```
+
+翻訳テストはNode.js 24の標準テスト機能でHTTP通信をモックし、実際のAPIキーや課金を伴いません。
 
 以下はNext.jsの初期構成に含まれる起動手順です。
 
