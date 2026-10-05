@@ -93,10 +93,17 @@ IMEの変換確定中のEnterでは送信しません。
 ```bash
 npm run lint
 npx tsc --noEmit --incremental false
+npm test
+```
+
+個別に実行する場合：
+
+```bash
 npm run test:translation
 npm run test:registration
 npm run test:study-words
 npm run test:study-session
+npm run test:acceptance
 npm run build
 ```
 
@@ -105,6 +112,8 @@ npm run build
 登録テストで使用するNode.jsのモジュールモックは実験的機能のため、実行時に警告が表示されます。
 暗記用取得テストもインメモリSQLiteとモジュールモックを使用し、外部通信は行いません。
 暗記セッションのテストでは、カード進行・完了・再開始・0件・取得失敗の状態遷移を確認します。
+連携テストでは、実装済みの翻訳・登録・暗記取得・カード進行を通して確認します。
+受け入れ条件の確認範囲と残る手動確認は [MVP受け入れ検証記録](docs/mvp-acceptance.md) を参照してください。
 
 以下はNext.jsの初期構成に含まれる起動手順です。
 
